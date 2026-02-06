@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة التوقيت الأمني | م. مهند التهامي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --accent: #3b82f6;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .app-wrapper { max-width: 600px; margin: 0 auto; }
+
+        .profile-card {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .profile-img {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            margin-bottom: 10px;
+            object-fit: cover;
+        }
+
+        .contact-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #25d366; color: white;
+            padding: 10px 20px; border-radius: 50px;
+            text-decoration: none; font-weight: bold; margin-top: 10px;
+        }
+
+        .tool-box {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #4b5563; }
+
+        .picker-row {
+            display: flex; gap: 5px; background: #f1f5f9;
+            padding: 10px; border-radius: 12px;
+        }
+
+        select {
+            flex: 1; padding: 8px; border-radius: 8px;
+            border: 1px solid #cbd5e1; outline: none; font-size: 0.8rem;
+        }
+
+        button {
+            width: 100%; padding: 12px; border: none; border-radius: 12px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+
+        .btn-calc { background: var(--primary); color: white; margin-top: 10px; }
+        .btn-save { background: #8b5cf6; color: white; margin-top: 10px; display: none; }
+
+        .analysis-box {
+            background: #fffbeb; border: 1px solid var(--warning);
+            padding: 12px; border-radius: 12px; margin-top: 15px;
+            display: none; font-size: 0.85rem; color: #92400e;
+        }
+
+        #result-display {
+            background: #eff6ff; border: 2px solid var(--accent);
+            padding: 15px; border-radius: 12px; text-align: center; margin-top: 15px; display: none;
+        }
+
+        .history-section {
+            background: var(--card); padding: 20px; border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .history-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+        }
+
+        .btn-clear-all {
+            background: none; color: var(--danger); width: auto; padding: 5px 10px; font-size: 0.8rem;
+        }
+
+        .history-item {
+            position: relative; border-right: 4px solid var(--accent); background: #f8fafc;
+            padding: 12px; margin-bottom: 10px; border-radius: 8px; font-size: 0.85rem;
+        }
+
+        .btn-delete-one {
+            position: absolute; left: 10px; top: 10px; color: #94a3b8; cursor: pointer; transition: 0.2s;
+        }
+
+        .btn-delete-one:hover { color: var(--danger); }
+
+        .history-tag {
+            background: var(--accent); color: white; padding: 2px 8px;
+            border-radius: 4px; font-size: 0.75rem; margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="profile-card">
+        <img src="me.jpg" alt="م. مهند التهامي" class="profile-img">
+        <h2 style="margin:5px 0">م. مهند إيهاب التهامي</h2>
+        <p style="opacity: 0.9; margin:0">خبير تطوير الأنظمة الأمنية</p>
+        <a href="tel:01021102607" class="contact-btn">
+            <i class="fas fa-phone"></i> 01021102607
+        </a>
+    </div>
+
+    <div class="tool-box">
+        <div class="input-group">
+            <label><i class="fas fa-clock"></i> وقت الكاميرا الآن:</label>
+            <div class="picker-row" id="camTimePicker"></div>
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-history"></i> وقت الحدث الحقيقي:</label>
+            <div class="picker-row" id="eventTimePicker"></div>
+        </div>
+        <button class="btn-calc" onclick="calculate()">حساب وتحليل الفرق</button>
+        <div id="analysisBox" class="analysis-box"><span id="diffText"></span></div>
+        <div id="result-display">
+            <div style="font-size: 0.8rem;">وقت البحث في الـ DVR:</div>
+            <div id="finalTime" style="font-size: 1.3rem; font-weight: bold; color: var(--danger);"></div>
+        </div>
+        <button id="saveBtn" class="btn-save" onclick="saveToHistory()">حفظ العملية</button>
+    </div>
+
+    <div class="history-section">
+        <div class="history-header">
+            <h3 style="margin:0"><i class="fas fa-list"></i> السجل</h3>
+            <button id="clearAllBtn" class="btn-clear-all" onclick="clearAllHistory()" style="display:none;">مسح الكل</button>
+        </div>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<script>
+    function buildPickers(id) {
+        const p = document.getElementById(id); const n = new Date();
+        p.innerHTML = `
+            <select class="day">${opts(1,31,n.getDate())}</select>
+            <select class="month">${opts(1,12,n.getMonth()+1)}</select>
+            <select class="year">${opts(2023,2030,n.getFullYear())}</select>
+            <select class="hour">${opts(0,23,n.getHours())}</select>
+            <select class="min">${opts(0,59,n.getMinutes())}</select>`;
+    }
+
+    function opts(s,e,sel) {
+        let h = ""; for(let i=s; i<=e; i++) h+=`<option value="${i}" ${i==sel?'selected':''}>${i<10?'0'+i:i}</option>`;
+        return h;
+    }
+
+    function getVal(id) {
+        const p = document.getElementById(id);
+        return new Date(p.querySelector('.year').value, p.querySelector('.month').value -1, p.querySelector('.day').value, p.querySelector('.hour').value, p.querySelector('.min').value);
+    }
+
+    let currentResult = "";
+
+    function calculate() {
+        const now = new Date(); const cam = getVal('camTimePicker'); const event = getVal('eventTimePicker');
+        const diffMs = now - cam; const absDiff = Math.abs(diffMs);
+        const d = Math.floor(absDiff/(1000*60*60*24)); const h = Math.floor((absDiff/(1000*60*60))%24); const m = Math.floor((absDiff/(1000*60))%60);
+        
+        let msg = `الجهاز ${diffMs>0?'متأخر':'مقدم'} بمقدار: ${d>0?d+' يوم و ':''}${h} ساعة و ${m} دقيقة.`;
+        document.getElementById('diffText').innerText = msg;
+        document.getElementById('analysisBox').style.display = 'block';
+
+        const resDate = new Date(event.getTime() - diffMs);
+        currentResult = resDate.toLocaleString('ar-EG', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+        document.getElementById('finalTime').innerText = currentResult;
+        document.getElementById('result-display').style.display = 'block';
+        document.getElementById('saveBtn').style.display = 'block';
+    }
+
+    function saveToHistory() {
+        const desc = prompt("وصف العملية:");
+        if(!desc) return;
+        const record = { id: Date.now(), desc, time: currentResult, analysis: document.getElementById('diffText').innerText };
+        let history = JSON.parse(localStorage.getItem('dvr_history') || '[]');
+        history.unshift(record);
+        localStorage.setItem('dvr_history', JSON.stringify(history));
+        renderHistory();
+    }
+
+    function deleteOne(id) {
+        if(!confirm("هل تريد حذف هذه العملية؟")) return;
+        let history = JSON.parse(localStorage.getItem('dvr_history') || '[]');
+        history = history.filter(item => item.id !== id);
+        localStorage.setItem('dvr_history', JSON.stringify(history));
+        renderHistory();
+    }
+
+    function clearAllHistory() {
+        if(!confirm("سيتم مسح سجل العمليات بالكامل، هل أنت متأكد؟")) return;
+        localStorage.removeItem('dvr_history');
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        const history = JSON.parse(localStorage.getItem('dvr_history') || '[]');
+        document.getElementById('clearAllBtn').style.display = history.length > 0 ? 'block' : 'none';
+        
+        if(history.length === 0) { list.innerHTML = '<p style="text-align:center; color:#94a3b8;">السجل فارغ</p>'; return; }
+        
+        list.innerHTML = history.map(item => `
+            <div class="history-item">
+                <i class="fas fa-trash btn-delete-one" onclick="deleteOne(${item.id})"></i>
+                <span class="history-tag">${item.desc}</span>
+                <strong>وقت البحث:</strong> ${item.time}
+                <div style="font-size: 0.75rem; color:#64748b; margin-top:5px;">${item.analysis}</div>
+            </div>
+        `).join('');
+    }
+
+    buildPickers('camTimePicker'); buildPickers('eventTimePicker'); renderHistory();
+</script>
+</body>
+</html>
